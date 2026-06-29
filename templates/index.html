@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Captioning AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">Image Captioning</span>
+      </div>
+      <nav class="header-nav">
+        <span class="nav-badge">ResNet + Transformer</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Computer Vision × Natural Language Processing</p>
+      <h1 class="hero-title">
+        See the image.<br />
+        <em>Understand it.</em>
+      </h1>
+      <p class="hero-sub">
+        Upload any image. A ResNet-inspired encoder extracts deep visual features,
+        then a Transformer decoder generates precise, human-quality captions.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">50+</span><span class="stat-label">ResNet Layers</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">Multi</span><span class="stat-label">Head Attention</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-num">CV + NLP</span><span class="stat-label">Fusion Model</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <main class="app-main">
+    <div class="app-grid">
+      <!-- Left: Upload -->
+      <div class="panel upload-panel">
+        <div class="panel-label">INPUT</div>
+
+        <!-- Tab switcher -->
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="upload">Upload File</button>
+          <button class="tab-btn" data-tab="url">Image URL</button>
+          <button class="tab-btn" data-tab="sample">Try Samples</button>
+        </div>
+
+        <!-- Upload tab -->
+        <div class="tab-content active" id="tab-upload">
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <rect x="4" y="8" width="40" height="32" rx="3" stroke="currentColor" stroke-width="2"/>
+                <circle cx="16" cy="20" r="4" stroke="currentColor" stroke-width="2"/>
+                <path d="M4 34l10-10 8 8 8-10 14 12" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M32 8v-4M32 4l-4 4M32 4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="drop-title">Drop your image here</p>
+            <p class="drop-sub">PNG, JPG, WEBP, GIF — up to 16 MB</p>
+            <button class="btn-browse" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </div>
+        </div>
+
+        <!-- URL tab -->
+        <div class="tab-content" id="tab-url">
+          <div class="url-input-wrap">
+            <label class="input-label">Paste an image URL</label>
+            <input type="text" id="urlInput" class="text-input" placeholder="https://example.com/photo.jpg" />
+            <button class="btn-primary" id="btnUrl">Analyze URL Image</button>
+          </div>
+        </div>
+
+        <!-- Sample tab -->
+        <div class="tab-content" id="tab-sample">
+          <p class="sample-title">Pick a sample to try:</p>
+          <div class="sample-grid">
+            <div class="sample-card" data-url="https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Cute_dog.jpg/640px-Cute_dog.jpg">
+              <div class="sample-thumb" style="background:#d4e8d0">🐕</div>
+              <span>Dog</span>
+            </div>
+            <div class="sample-card" data-url="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/24701-nature-natural-beauty.jpg/640px-24701-nature-natural-beauty.jpg">
+              <div class="sample-thumb" style="background:#d0dce8">🌿</div>
+              <span>Nature</span>
+            </div>
+            <div class="sample-card" data-url="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Camponotus_flavomarginatus_ant.jpg/640px-Camponotus_flavomarginatus_ant.jpg">
+              <div class="sample-thumb" style="background:#e8e4d0">🐜</div>
+              <span>Macro</span>
+            </div>
+            <div class="sample-card" data-url="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/640px-Cat03.jpg">
+              <div class="sample-thumb" style="background:#e8d0d0">🐈</div>
+              <span>Cat</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="preview-wrap hidden" id="previewWrap">
+          <div class="preview-label">Preview</div>
+          <div class="preview-img-box">
+            <img id="previewImg" src="" alt="Preview" />
+            <button class="btn-clear" id="btnClear">✕ Clear</button>
+          </div>
+          <button class="btn-primary btn-analyze" id="btnAnalyze">
+            <span class="btn-icon">◈</span> Generate Caption
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Results -->
+      <div class="panel results-panel" id="resultsPanel">
+        <div class="panel-label">OUTPUT</div>
+
+        <!-- Idle state -->
+        <div class="idle-state" id="idleState">
+          <div class="idle-graphic">
+            <div class="idle-ring r1"></div>
+            <div class="idle-ring r2"></div>
+            <div class="idle-ring r3"></div>
+            <span class="idle-center">AI</span>
+          </div>
+          <p class="idle-text">Upload an image to start</p>
+          <p class="idle-sub">The model will extract features and generate a caption</p>
+        </div>
+
+        <!-- Loading state -->
+        <div class="loading-state hidden" id="loadingState">
+          <div class="pipeline">
+            <div class="pipe-step" id="pipe1">
+              <div class="pipe-icon">📸</div>
+              <div class="pipe-info">
+                <div class="pipe-name">Image Encoder</div>
+                <div class="pipe-desc">ResNet-50 feature extraction</div>
+              </div>
+              <div class="pipe-status"></div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step" id="pipe2">
+              <div class="pipe-icon">🔢</div>
+              <div class="pipe-info">
+                <div class="pipe-name">Feature Vectors</div>
+                <div class="pipe-desc">2048-dim spatial embeddings</div>
+              </div>
+              <div class="pipe-status"></div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step" id="pipe3">
+              <div class="pipe-icon">🧠</div>
+              <div class="pipe-info">
+                <div class="pipe-name">Transformer Decoder</div>
+                <div class="pipe-desc">Multi-head attention captioning</div>
+              </div>
+              <div class="pipe-status"></div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step" id="pipe4">
+              <div class="pipe-icon">💬</div>
+              <div class="pipe-info">
+                <div class="pipe-name">NLP Output</div>
+                <div class="pipe-desc">Beam search decoding</div>
+              </div>
+              <div class="pipe-status"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results state -->
+        <div class="results-content hidden" id="resultsContent">
+
+          <!-- Caption -->
+          <div class="result-block caption-block">
+            <div class="result-block-header">
+              <span class="result-icon">✦</span>
+              <span class="result-block-title">Generated Caption</span>
+              <button class="btn-copy" id="btnCopyCaption" title="Copy caption">Copy</button>
+            </div>
+            <p class="caption-text" id="captionText"></p>
+            <div class="model-badge">
+              <span class="mono">claude-sonnet-4-6</span> · Vision Transformer
+            </div>
+          </div>
+
+          <!-- Tags -->
+          <div class="result-block tags-block">
+            <div class="result-block-header">
+              <span class="result-icon">◆</span>
+              <span class="result-block-title">Semantic Labels</span>
+              <span class="result-hint">ResNet classifier output</span>
+            </div>
+            <div class="tags-wrap" id="tagsWrap"></div>
+          </div>
+
+          <!-- Features -->
+          <div class="result-block features-block">
+            <div class="result-block-header">
+              <span class="result-icon">▣</span>
+              <span class="result-block-title">Visual Features</span>
+              <span class="result-hint">CNN feature analysis</span>
+            </div>
+            <div class="features-grid" id="featuresGrid"></div>
+          </div>
+
+          <!-- Detailed description (collapsible) -->
+          <div class="result-block detailed-block">
+            <div class="result-block-header toggle-header" id="toggleDetailed">
+              <span class="result-icon">≡</span>
+              <span class="result-block-title">Detailed Description</span>
+              <span class="toggle-arrow">▾</span>
+            </div>
+            <div class="detailed-body hidden" id="detailedBody">
+              <p id="detailedText"></p>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="result-actions">
+            <button class="btn-secondary" id="btnNew">Analyze Another Image</button>
+            <button class="btn-secondary" id="btnExport">Export JSON</button>
+          </div>
+        </div>
+
+        <!-- Error state -->
+        <div class="error-state hidden" id="errorState">
+          <div class="error-icon">⚠</div>
+          <p class="error-msg" id="errorMsg">Something went wrong.</p>
+          <button class="btn-secondary" id="btnRetry">Try Again</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Architecture section -->
+  <section class="arch-section">
+    <div class="arch-inner">
+      <h2 class="arch-title">How It Works</h2>
+      <div class="arch-flow">
+        <div class="arch-step">
+          <div class="arch-step-num">01</div>
+          <div class="arch-step-name">CNN Encoder</div>
+          <div class="arch-step-desc">ResNet/VGG backbone extracts spatial feature maps from the raw pixels</div>
+        </div>
+        <div class="arch-connector">→</div>
+        <div class="arch-step">
+          <div class="arch-step-num">02</div>
+          <div class="arch-step-name">Feature Projection</div>
+          <div class="arch-step-desc">2048-dim vectors projected into the transformer's embedding space</div>
+        </div>
+        <div class="arch-connector">→</div>
+        <div class="arch-step">
+          <div class="arch-step-num">03</div>
+          <div class="arch-step-name">Cross-Attention</div>
+          <div class="arch-step-desc">Decoder attends to visual regions while generating each word token</div>
+        </div>
+        <div class="arch-connector">→</div>
+        <div class="arch-step">
+          <div class="arch-step-num">04</div>
+          <div class="arch-step-name">Beam Search</div>
+          <div class="arch-step-desc">Top-k beam search selects the highest-likelihood caption sequence</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <span>Image Captioning · CV + NLP Fusion</span>
+    <span class="mono">ResNet-50 + Transformer Decoder</span>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
